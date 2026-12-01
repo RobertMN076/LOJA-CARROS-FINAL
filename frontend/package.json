@@ -6,7 +6,9 @@
     "start": "ng serve --proxy-config proxy.conf.json --host 127.0.0.1",
     "start:rede": "ng serve --proxy-config proxy.conf.json --host 0.0.0.0",
     "build": "ng build --configuration production",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "start:e2e": "ng serve --proxy-config proxy.e2e.conf.json --host 127.0.0.1 --port 14200",
+    "test:e2e": "python -m unittest discover -s e2e -p \"test_*.py\" -v"
   },
   "dependencies": {
     "@angular/common": "^21.0.0",

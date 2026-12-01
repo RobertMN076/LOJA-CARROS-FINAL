@@ -4,3 +4,7 @@ dist/
 coverage/
 .env
 *.log
+
+/e2e/evidencias/
+/e2e/__pycache__/
+/.venv/

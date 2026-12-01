@@ -10,6 +10,10 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public interface CarroRepository extends JpaRepository<Carro, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Carro c where c.id = :id")
+    java.util.Optional<Carro> bloquear(@Param("id") Long id);
+
 
     @Query("""
             SELECT c FROM Carro c

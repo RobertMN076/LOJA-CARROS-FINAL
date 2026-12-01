@@ -13,3 +13,9 @@ export const adminGuard: CanActivateFn = (_rota, estado) => {
   if (!auth.autenticado()) return router.createUrlTree(['/login'], { queryParams: { retorno: estado.url } });
   return auth.admin() || router.createUrlTree(['/acesso-negado']);
 };
+
+export const clienteGuard: CanActivateFn = (_rota, estado) => {
+  const auth=inject(AuthService); const router=inject(Router);
+  if(!auth.autenticado())return router.createUrlTree(['/login'],{queryParams:{retorno:estado.url}});
+  return !auth.admin() || router.createUrlTree(['/acesso-negado']);
+};

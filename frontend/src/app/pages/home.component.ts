@@ -33,7 +33,8 @@ import { mensagemErro } from '../core/api-error';
       </div>
     </section>
 
-
+    <section class="value-band"><div class="container value-grid"><div><span class="value-number">01</span><h3>Seleção detalhada</h3><p>Características, preços e fotografias dos veículos disponíveis em um só lugar.</p></div><div><span class="value-number">02</span><h3>Escolha consciente</h3><p>Compare informações de ano, quilometragem e motorização com tranquilidade.</p></div><div><span class="value-number">03</span><h3>Simplicidade digital</h3><p>Navegue, pesquise e descubra seu próximo carro em qualquer dispositivo.</p></div></div></section>
+    <section class="bottom-cta"><div class="container bottom-cta-inner"><div><span class="eyebrow">SEU PRÓXIMO PASSO</span><h2>Pronto para encontrar<br/>um novo caminho?</h2></div><a routerLink="/veiculos" class="btn btn-accent btn-lg">Conheça nosso estoque ↗</a></div></section>
   `
 })
 export class HomeComponent implements OnInit {

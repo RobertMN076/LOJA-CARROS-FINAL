@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name="app.audit.enabled", havingValue="true", matchIfMissing=true)
 public class CarroEventoPublisher {
 
     private static final Logger loggerAplicacao =

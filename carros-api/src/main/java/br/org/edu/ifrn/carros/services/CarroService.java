@@ -112,7 +112,7 @@ public class CarroService {
 
     @Transactional
     public Carro atualizar(Long identificadorRegistro, CarroRequest dadosRequisicao) {
-        Carro veiculo = buscar(identificadorRegistro);
+        Carro veiculo = bloquear(identificadorRegistro);
         veiculo.atualizar(
                 dadosRequisicao.marca(),
                 dadosRequisicao.modelo(),
@@ -157,9 +157,12 @@ public class CarroService {
 
     @Transactional
     public void excluir(Long identificadorRegistro) {
-        Carro veiculo = buscar(identificadorRegistro);
+        Carro veiculo = bloquear(identificadorRegistro);
         veiculo.desativar();
         emitirEvento("CARRO_DESATIVADO", veiculo);
+    }
+    private Carro bloquear(Long id) {
+        return repositorioDados.bloquear(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Carro não encontrado."));
     }
     private void emitirEvento(String acao, Carro veiculo) {
         publicadorDominio.publishEvent(new CarroEvento(

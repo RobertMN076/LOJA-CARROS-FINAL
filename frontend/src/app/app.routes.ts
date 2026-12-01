@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
-import { adminGuard } from './core/auth.guard';
+import { adminGuard, clienteGuard } from './core/auth.guard';
 
 export const routes: Routes = [
   { path: '', title: 'Início | Vértice Motors', loadComponent: () => import('./pages/home.component').then(m => m.HomeComponent) },
   { path: 'veiculos', title: 'Nosso estoque | Vértice Motors', loadComponent: () => import('./pages/catalog.component').then(m => m.CatalogComponent) },
+  { path: 'veiculos/:id/agendar', canActivate: [clienteGuard], title: 'Agendar test drive | Vértice Motors', loadComponent: () => import('./pages/schedule.component').then(m => m.ScheduleComponent) },
+  { path: 'meus-agendamentos', canActivate: [clienteGuard], title: 'Meus agendamentos | Vértice Motors', loadComponent: () => import('./pages/appointments.component').then(m => m.AppointmentsComponent) },
+  { path: 'admin/agendamentos', canActivate: [adminGuard], data: {admin:true}, title: 'Agendamentos | Vértice Motors', loadComponent: () => import('./pages/appointments.component').then(m => m.AppointmentsComponent) },
   { path: 'veiculos/:id', title: 'Detalhes do veículo | Vértice Motors', loadComponent: () => import('./pages/vehicle-detail.component').then(m => m.VehicleDetailComponent) },
   { path: 'login', title: 'Entrar | Vértice Motors', loadComponent: () => import('./pages/login.component').then(m => m.LoginComponent) },
   { path: 'cadastro', title: 'Criar conta | Vértice Motors', loadComponent: () => import('./pages/register.component').then(m => m.RegisterComponent) },

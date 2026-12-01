@@ -9,7 +9,7 @@ import { mensagemErro } from '../core/api-error';
   standalone: true,
   imports: [RouterLink, CurrencyPipe],
   template: `
-    <section class="admin-header"><div class="container"><div class="breadcrumb admin-breadcrumb"><a routerLink="/">Início</a><span>/</span><strong>Painel administrativo</strong></div><div class="admin-header-row"><div><span class="eyebrow light">ÁREA RESTRITA • ADMIN</span><h1>Visão geral da loja.</h1><p>Gerencie seu estoque em um só lugar.</p></div><a class="btn btn-accent" routerLink="/admin/veiculos/novo">+ Cadastrar veículo</a></div></div></section>
+    <section class="admin-header"><div class="container"><div class="breadcrumb admin-breadcrumb"><a routerLink="/">Início</a><span>/</span><strong>Painel administrativo</strong></div><div class="admin-header-row"><div><span class="eyebrow light">ÁREA RESTRITA • ADMIN</span><h1>Visão geral da loja.</h1><p>Gerencie seu estoque e os test drives.</p></div><div class="schedule-actions"><a class="btn btn-accent" routerLink="/admin/veiculos/novo">+ Cadastrar veículo</a><a class="btn btn-accent" routerLink="/admin/agendamentos">Agendamentos</a></div></div></div></section>
     <section class="section admin-section"><div class="container">
       @if (carregando()) { <div class="loading-state"><span class="spinner"></span> Carregando indicadores...</div> }
       @else if (erro()) { <div class="alert error" role="alert">{{ erro() }} <button type="button" class="link-button" (click)="carregar()">Tentar novamente</button></div> }

@@ -48,6 +48,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/carros", "/carros/*", "/carros/*/foto").permitAll()
 
+                        .requestMatchers(HttpMethod.GET, "/test-drives/disponibilidade", "/test-drives/meus").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.POST, "/test-drives").hasRole("CLIENTE")
+                        .requestMatchers(HttpMethod.GET, "/test-drives").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/test-drives/*").hasAnyRole("ADMIN", "CLIENTE")
+                        .requestMatchers(HttpMethod.PATCH, "/test-drives/*/cancelar").hasAnyRole("ADMIN", "CLIENTE")
+                        .requestMatchers(HttpMethod.PATCH, "/test-drives/*/realizar").hasRole("ADMIN")
                         .requestMatchers("/test-drives/**").denyAll()
 
                         .requestMatchers(

@@ -6,7 +6,7 @@ export function mensagemErro(erro: unknown): string {
     if (erro.status === 401) return 'Sessão expirada ou credenciais inválidas. Faça login novamente.';
     if (erro.status === 403) return 'Você não possui permissão para realizar esta operação.';
     if (erro.status === 404) return 'Registro não encontrado.';
-    if (erro.status === 409) return 'Este registro já existe ou está em conflito com outro cadastro.';
+    if (erro.status === 409) return typeof erro.error?.detail === 'string' ? erro.error.detail : 'Este registro já existe ou está em conflito com outro cadastro.';
     if (erro.status === 413) return 'Arquivo muito grande. Limite de 5 MB.';
     if (erro.status === 400) {
       const detalhe = erro.error && typeof erro.error === 'object' && 'detail' in erro.error && typeof erro.error.detail === 'string' ? erro.error.detail : null;

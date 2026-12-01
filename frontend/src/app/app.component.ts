@@ -15,7 +15,7 @@ import { FeedbackService } from './core/feedback.service';
           <nav class="nav-links" aria-label="Menu principal">
             <a routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active">Início</a>
             <a routerLink="/veiculos" routerLinkActive="active">Veículos</a>
-            @if (auth.admin()) { <a routerLink="/admin" routerLinkActive="active">Painel admin</a> }
+            @if (auth.admin()) { <a routerLink="/admin" routerLinkActive="active">Painel admin</a><a routerLink="/admin/agendamentos" routerLinkActive="active">Agendamentos</a> } @else if (auth.autenticado()) { <a routerLink="/meus-agendamentos" routerLinkActive="active">Meus agendamentos</a> }
           </nav>
           <div class="header-actions">
             @if (auth.autenticado()) {
