@@ -1,0 +1,1 @@
+ALTER TABLE log_operacao MODIFY COLUMN carro_id BIGINT NULL;
