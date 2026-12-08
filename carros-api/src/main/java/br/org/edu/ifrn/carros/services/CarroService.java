@@ -132,7 +132,7 @@ public class CarroService {
 
     @Transactional
     public Carro atualizarFoto(Long identificadorRegistro, MultipartFile imagemRecebida) {
-        Carro veiculo = buscar(identificadorRegistro);
+        Carro veiculo = bloquear(identificadorRegistro);
         String imagemAnterior = veiculo.getFotoPrincipal();
         String imagemAtualizada = gestorImagens.salvar(imagemRecebida);
         TransactionSynchronizationManager.registerSynchronization(

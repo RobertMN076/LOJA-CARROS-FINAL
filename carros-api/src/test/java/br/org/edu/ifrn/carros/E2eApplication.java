@@ -13,7 +13,25 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.io.InputStream;
 public class E2eApplication {
     public static void main(String[] args) {
-        SpringApplication.from(CarrosApplication::main).with(DadosE2e.class).run("--spring.profiles.active=e2e", "--server.address=127.0.0.1", "--server.port=18080");
+        SpringApplication.from(CarrosApplication::main).with(DadosE2e.class).run(
+                "--spring.profiles.active=e2e",
+                "--server.address=127.0.0.1",
+                "--server.port=18080",
+                "--spring.datasource.url=jdbc:h2:mem:loja_e2e;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
+                "--spring.datasource.driver-class-name=org.h2.Driver",
+                "--spring.datasource.username=sa",
+                "--spring.datasource.password=",
+                "--spring.jpa.hibernate.ddl-auto=create-drop",
+                "--spring.rabbitmq.dynamic=false",
+                "--spring.rabbitmq.listener.simple.auto-startup=false",
+                "--spring.rabbitmq.listener.direct.auto-startup=false",
+                "--app.audit.enabled=false",
+                "--app.jwt.secret=dGVzdGUtc2VtYW5hLTMtY2hhdmUtZGVtby1zZW1wcmUtbG9uZ2E=",
+                "--app.imagens.diretorio=target/e2e-images",
+                "--spring.rabbitmq.host=localhost",
+                "--spring.rabbitmq.username=guest",
+                "--spring.rabbitmq.password=guest"
+        );
     }
     @TestConfiguration(proxyBeanMethods=false)
     static class DadosE2e {

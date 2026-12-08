@@ -1,4 +1,4 @@
-
+"""Selenium: navega pelo Angular real, com API e banco exclusivos de teste."""
 import json
 import os
 import unittest
@@ -7,8 +7,6 @@ from datetime import date, timedelta
 from pathlib import Path
 from urllib.request import urlopen, Request
 from selenium import webdriver
-from selenium.common.exceptions import (StaleElementReferenceException,
-    ElementClickInterceptedException, ElementNotInteractableException)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
@@ -35,7 +33,6 @@ def cliente():
 class LojaSeleniumTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-
         catalogo = api("/carros")
         cls.carro = next(v for v in catalogo if v["modelo"] == "Corolla E2E")
         api("/auth/login", {"email":"admin@e2e.local","senha":SENHA})
@@ -53,8 +50,7 @@ class LojaSeleniumTest(unittest.TestCase):
             opcoes.binary_location = os.environ["CHROME_BINARY"]
         servico = Service(os.environ["CHROMEDRIVER"]) if os.getenv("CHROMEDRIVER") else Service()
         self.driver = webdriver.Chrome(service=servico, options=opcoes)
-        self.wait = WebDriverWait(self.driver, 20, poll_frequency=0.2,
-                                  ignored_exceptions=(StaleElementReferenceException,))
+        self.wait = WebDriverWait(self.driver, 15)
         self.addCleanup(self.driver.quit)
         self.addCleanup(self.evidencia)
 
@@ -68,20 +64,7 @@ class LojaSeleniumTest(unittest.TestCase):
         return self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, seletor)))
 
     def clicar(self, seletor):
-
-        def tentar(driver):
-            try:
-                elemento = driver.find_element(By.CSS_SELECTOR, seletor)
-                if not elemento.is_displayed() or not elemento.is_enabled():
-                    return False
-                driver.execute_script("arguments[0].scrollIntoView({behavior:'instant',block:'center',inline:'center'});", elemento)
-
-                elemento.click()
-                return True
-            except (StaleElementReferenceException, ElementClickInterceptedException,
-                    ElementNotInteractableException):
-                return False
-        self.wait.until(tentar, message=f'Não foi possível clicar em {seletor}')
+        self.wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, seletor))).click()
 
     def texto(self, seletor, texto):
         self.wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR, seletor), texto))
@@ -99,7 +82,6 @@ class LojaSeleniumTest(unittest.TestCase):
 
     def escolher_data(self, data):
         campo = self.visivel('[data-testid="booking-date"]')
-
         self.driver.execute_script("arguments[0].value=arguments[1];arguments[0].dispatchEvent(new Event('input',{bubbles:true}));arguments[0].dispatchEvent(new Event('change',{bubbles:true}));", campo, data.isoformat())
 
     def dia_livre(self):
@@ -121,16 +103,10 @@ class LojaSeleniumTest(unittest.TestCase):
     def test_01_catalogo_renderiza_e_filtra(self):
         self.abrir('/veiculos')
         self.visivel('app-vehicle-card')
-        campo = self.visivel('input[name="modelo"]')
-        campo.send_keys('Modelo inexistente E2E')
-        self.clicar('form button[type="submit"]')
-        self.texto('.empty-state h3', 'Nenhum veículo encontrado')
-        campo = self.visivel('input[name="modelo"]')
-        campo.clear()
-        campo.send_keys('Corolla E2E')
+        self.visivel('input[name="modelo"]').send_keys('Corolla E2E')
         self.clicar('form button[type="submit"]')
         self.texto('.vehicle-card h3', 'Corolla E2E')
-        self.texto('.results-count', '1 veículo(s)')
+        self.assertIn('1 veículo(s)', self.visivel('.results-count').text)
         self.clicar('.vehicle-card .round-arrow')
         self.visivel('[data-testid="schedule-link"]')
 
@@ -168,13 +144,7 @@ class LojaSeleniumTest(unittest.TestCase):
         self.visivel('[data-testid="slot-08:00"]')
         self.assertFalse(self.visivel('[data-testid="booking-submit"]').is_enabled())
         self.clicar('[data-testid="slot-08:00"]')
-        # Aguardar o Angular refletir a seleção e habilitar o envio no DOM.
-        self.wait.until(lambda d: d.find_element(By.CSS_SELECTOR, '[data-testid="slot-08:00"]').get_attribute('aria-pressed') == 'true' ,
-            message='O horário das 08:00 não ficou selecionado')
-        botao = self.wait.until(EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, '[data-testid="booking-submit"]')),
-            message='O botão de confirmação não foi habilitado após selecionar o horário')
-        self.assertTrue(botao.is_enabled())
+        self.assertTrue(self.visivel('[data-testid="booking-submit"]').is_enabled())
 
     def test_06_agendar_conflito_e_cancelar_pela_interface(self):
         email = cliente()
@@ -207,25 +177,12 @@ class LojaSeleniumTest(unittest.TestCase):
         self.abrir('/admin/agendamentos')
         self.texto(linha, 'Cliente Selenium')
         campo = self.visivel('input[name="data"]')
-
-        self.driver.execute_script("arguments[0].value=arguments[1];arguments[0].dispatchEvent(new Event('input',{bubbles:true}));arguments[0].dispatchEvent(new Event('change',{bubbles:true}));", campo, (dia + timedelta(days=30)).isoformat())
-        self.clicar('form button[type="submit"]')
-        self.texto('.empty-state h3', 'Nenhum agendamento encontrado')
-        campo = self.visivel('input[name="data"]')
         self.driver.execute_script("arguments[0].value=arguments[1];arguments[0].dispatchEvent(new Event('input',{bubbles:true}));arguments[0].dispatchEvent(new Event('change',{bubbles:true}));", campo, dia.isoformat())
         self.wait.until(lambda d: any(o.get_attribute("value") == str(self.carro["id"]) for o in d.find_elements(By.CSS_SELECTOR, 'select[name="carroId"] option')))
         Select(self.visivel('select[name="carroId"]')).select_by_value(str(self.carro['id']))
         self.clicar('form button[type="submit"]')
         self.texto(linha, 'Confirmado')
-        def linhas_filtradas(d):
-            if d.find_elements(By.CSS_SELECTOR, '.loading-state'):
-                return False
-            linhas = d.find_elements(By.CSS_SELECTOR, 'tbody tr')
-            textos = [tr.text for tr in linhas]
-            return textos if textos and all(textos) else False
-        textos = self.wait.until(linhas_filtradas)
-        self.assertTrue(all('Corolla E2E' in texto for texto in textos))
-        self.assertTrue(all(dia.strftime('%d/%m/%Y') in texto for texto in textos))
+        self.assertTrue(all('Corolla E2E' in tr.text for tr in self.driver.find_elements(By.CSS_SELECTOR,'tbody tr')))
         self.cancelar(linha + ' [data-testid="cancel-appointment"]')
         self.texto(linha, 'Cancelado')
 

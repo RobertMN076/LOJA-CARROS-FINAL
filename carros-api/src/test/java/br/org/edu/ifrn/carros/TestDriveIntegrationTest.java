@@ -22,6 +22,22 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.hamcrest.Matchers.*;
 
 @SpringBootTest @AutoConfigureMockMvc @ActiveProfiles("test")
+@org.springframework.test.context.TestPropertySource(properties = {
+    "spring.datasource.url=jdbc:h2:mem:loja_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
+    "spring.datasource.driver-class-name=org.h2.Driver",
+    "spring.datasource.username=sa",
+    "spring.datasource.password=",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "spring.rabbitmq.dynamic=false",
+    "spring.rabbitmq.listener.simple.auto-startup=false",
+    "spring.rabbitmq.listener.direct.auto-startup=false",
+    "app.audit.enabled=false",
+    "app.jwt.secret=dGVzdGUtc2VtYW5hLTMtY2hhdmUtZGVtby1zZW1wcmUtbG9uZ2E=",
+    "app.imagens.diretorio=target/test-images",
+    "spring.rabbitmq.host=localhost",
+    "spring.rabbitmq.username=guest",
+    "spring.rabbitmq.password=guest"
+})
 class TestDriveIntegrationTest {
     @Autowired MockMvc mvc; @Autowired ObjectMapper json; @Autowired TestDriveRepository agenda;
     @Autowired CarroRepository carros; @Autowired UsuarioRepository usuarios; @Autowired PasswordEncoder encoder;
@@ -70,4 +86,32 @@ class TestDriveIntegrationTest {
         var resultado=mvc.perform(multipart("/carros").file(new MockMultipartFile("dados","dados.json","application/json",dados.getBytes(java.nio.charset.StandardCharsets.UTF_8))).file(new MockMultipartFile("foto","foto.png","image/png",png)).header("Authorization",admin)).andExpect(status().isCreated()).andExpect(jsonPath("$.modelo").value("Civic")).andReturn();long id=json.readTree(resultado.getResponse().getContentAsString()).get("id").asLong();mvc.perform(get("/carros/{id}/foto",id)).andExpect(status().isOk()).andExpect(content().bytes(png));assertTrue(carros.findById(id).isPresent());
     }
     @Test void pedidoSemCampos()throws Exception{mvc.perform(post("/test-drives").header("Authorization",cliente).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());}
+    @Test void cadastroPublicoNaoPromoveAdministradorNemExpoeSenha() throws Exception {
+        mvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("nome", "Novo cliente", "email", "novo@test.local",
+                        "senha", TestFixtures.SENHA, "perfil", "ADMIN"))))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.perfil").value("CLIENTE"))
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+        mvc.perform(get("/usuarios").header("Authorization", login("novo@test.local")))
+                .andExpect(status().isForbidden());
+    }
+    @Test void tokenInvalidoEOperacoesAdministrativas() throws Exception {
+        mvc.perform(get("/usuarios").header("Authorization", "Bearer token-invalido"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(delete("/carros/{id}", carro).header("Authorization", cliente))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/usuarios").header("Authorization", admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].senhaHash").doesNotExist());
+        mvc.perform(get("/carros")).andExpect(status().isOk());
+    }
+    @Test void rejeitaSenhaQueExcedeLimiteBcryptEmBytes() throws Exception {
+        String longa = "á".repeat(40);
+        mvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("nome", "Cliente", "email", "longa@test.local", "senha", longa))))
+                .andExpect(status().isBadRequest());
+        assertFalse(usuarios.existsByEmailIgnoreCase("longa@test.local"));
+        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("email", "a@test.local", "senha", longa))))
+                .andExpect(status().isUnauthorized());
+    }
 }

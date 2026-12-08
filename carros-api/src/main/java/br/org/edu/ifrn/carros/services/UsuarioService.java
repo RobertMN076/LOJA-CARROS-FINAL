@@ -48,6 +48,9 @@ public class UsuarioService {
 
     @Transactional
     public Usuario criar(CadastroUsuarioRequest dadosRequisicao) {
+        if (dadosRequisicao.senha().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Senha deve ter no máximo 72 bytes em UTF-8.");
+        }
         String emailNormalizado = dadosRequisicao.email().trim();
 
         if (repositorioDados.existsByEmailIgnoreCase(emailNormalizado)) {

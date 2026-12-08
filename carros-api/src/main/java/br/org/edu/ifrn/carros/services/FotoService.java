@@ -58,7 +58,7 @@ public class FotoService {
 
         Path arquivoLocal = pastaImagens.resolve(nomeInformado);
 
-        if (!Files.isRegularFile(arquivoLocal)) {
+        if (!Files.isRegularFile(arquivoLocal, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "Fotografia não encontrada.");
         }
@@ -67,6 +67,9 @@ public class FotoService {
     }
 
     public void apagar(String nomeInformado) {
+        if (nomeInformado == null || !nomeInformado.matches("[0-9a-f-]{36}\\.(jpg|png|webp)")) {
+            return;
+        }
         try {
             Files.deleteIfExists(pastaImagens.resolve(nomeInformado));
         } catch (IOException erroCapturado) {

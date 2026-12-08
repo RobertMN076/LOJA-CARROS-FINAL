@@ -27,6 +27,9 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest dadosRequisicao) {
+        if (dadosRequisicao.senha().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw credenciaisInvalidas();
+        }
         Usuario contaUsuario = repositorioUsuarios.findByEmailIgnoreCase(dadosRequisicao.email().trim())
                 .orElseThrow(this::credenciaisInvalidas);
         if (!codificadorSenha.matches(dadosRequisicao.senha(), contaUsuario.getSenhaHash())) {
